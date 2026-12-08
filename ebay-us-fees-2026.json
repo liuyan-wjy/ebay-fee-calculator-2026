@@ -1,0 +1,82 @@
+{
+  "lastVerified": "2026-12-07",
+  "marketplace": "eBay US",
+  "currency": "USD",
+  "perOrderFixedFee": {
+    "upTo10": 0.30,
+    "over10": 0.40,
+    "sneakers150PlusWaived": true
+  },
+  "modifiers": {
+    "topRatedPlusFvfDiscount": 0.10,
+    "internationalFee": 0.0165,
+    "insertionFeeAfterQuota": 0.35,
+    "paymentDisputeFee": 20.00,
+    "penaltiesNonStacking": {
+      "belowStandard": 0.06,
+      "belowStandard4PlusMonths": 0.07,
+      "veryHighInad": 0.05,
+      "veryHighInad4PlusMonths": 0.06
+    }
+  },
+  "basicStorePlans": {
+    "annualMonthlyUsd": 21.95,
+    "monthToMonthUsd": 27.95,
+    "freeFixedPriceListings": 1000,
+    "standardCategoryBreakevenAnnualMonthlySales": 2439
+  },
+  "categories": {
+    "standard": {
+      "label": "Most Categories",
+      "noStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.0235 }],
+      "basicStore": [{ "upTo": 2500, "rate": 0.127 }, { "upTo": null, "rate": 0.0235 }]
+    },
+    "cards_coins": {
+      "label": "Trading Cards, Comics & Coins (excl. Bullion)",
+      "noStore": [{ "upTo": 7500, "rate": 0.1325 }, { "upTo": null, "rate": 0.0235 }],
+      "basicStore": [{ "upTo": 2500, "rate": 0.1235 }, { "upTo": null, "rate": 0.0235 }]
+    },
+    "sneakers": {
+      "label": "Athletic Shoes / Sneakers",
+      "thresholdUsd": 150,
+      "atOrAbove150": { "noStoreRate": 0.08, "basicPlusStoreRate": 0.07, "fixedFee": 0 },
+      "below150": "standard"
+    },
+    "books_media": {
+      "label": "Books, Movies & Music (excl. Vinyl)",
+      "noStore": [{ "upTo": 7500, "rate": 0.153 }, { "upTo": null, "rate": 0.0235 }],
+      "basicStore": [{ "upTo": 2500, "rate": 0.153 }, { "upTo": null, "rate": 0.0235 }]
+    },
+    "handbags": {
+      "label": "Women's Bags & Handbags",
+      "noStore": [{ "upTo": 2000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }],
+      "basicStore": [{ "upTo": 2000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
+    },
+    "jewelry": {
+      "label": "Jewelry (excl. Watches)",
+      "noStore": [{ "upTo": 5000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }],
+      "basicStore": [{ "upTo": 5000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
+    },
+    "watches": {
+      "label": "Watches",
+      "noStore": [{ "upTo": 1000, "rate": 0.15 }, { "upTo": 7500, "rate": 0.065 }, { "upTo": null, "rate": 0.03 }],
+      "basicStore": [{ "upTo": 1000, "rate": 0.15 }, { "upTo": 7500, "rate": 0.065 }, { "upTo": null, "rate": 0.03 }]
+    },
+    "guitars": {
+      "label": "Guitars & Basses",
+      "noStore": [{ "upTo": 7500, "rate": 0.067 }, { "upTo": null, "rate": 0.0235 }],
+      "basicStore": [{ "upTo": 2500, "rate": 0.067 }, { "upTo": null, "rate": 0.0235 }]
+    },
+    "computers": {
+      "label": "Computers, Tablets & Networking",
+      "noStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.0235 }],
+      "basicStore": [{ "upTo": 2500, "rate": 0.0735 }, { "upTo": null, "rate": 0.0235 }]
+    },
+    "bullion": {
+      "label": "Bullion",
+      "noStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.07 }],
+      "basicStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.07 }]
+    }
+  },
+  "referenceUrl": "https://feeprofitcalculator.com/"
+}
