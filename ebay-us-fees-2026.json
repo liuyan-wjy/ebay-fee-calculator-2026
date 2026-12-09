@@ -82,11 +82,11 @@
     "jewelry": {
       "label": "Jewelry (excl. Watches)",
       "noStore": {
-        "mode": "tiered",
+        "mode": "flat",
         "tiers": [{ "upTo": 5000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
       },
       "basicStore": {
-        "mode": "tiered",
+        "mode": "flat",
         "tiers": [{ "upTo": 5000, "rate": 0.13 }, { "upTo": null, "rate": 0.07 }]
       }
     },

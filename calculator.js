@@ -41,9 +41,9 @@ export const CATEGORIES = {
     premium: { mode: "flat", tiers: [{ upTo: 2000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] }
   },
   jewelry: {
-    none: { mode: "tiered", tiers: [{ upTo: 5000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }] },
-    basic: { mode: "tiered", tiers: [{ upTo: 5000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] },
-    premium: { mode: "tiered", tiers: [{ upTo: 5000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] }
+    none: { mode: "flat", tiers: [{ upTo: 5000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }] },
+    basic: { mode: "flat", tiers: [{ upTo: 5000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] },
+    premium: { mode: "flat", tiers: [{ upTo: 5000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] }
   },
   watches: {
     none: { mode: "tiered", tiers: [{ upTo: 1000, rate: 0.15 }, { upTo: 7500, rate: 0.065 }, { upTo: Infinity, rate: 0.03 }] },
