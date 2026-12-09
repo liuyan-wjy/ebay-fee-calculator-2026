@@ -4,7 +4,7 @@
 [![Vinted vs Poshmark 2026](https://img.shields.io/badge/Guide-Vinted_vs_Poshmark_2026-2A7F62?style=flat-square)](https://feeprofitcalculator.com/vinted-vs-poshmark)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
 
-Machine-readable **2026 US eBay seller fee tables** (`ebay-us-fees-2026.json`) and a zero-dependency JavaScript reference implementation (`calculator.js`) for calculating tiered Final Value Fees (FVF), buyer sales-tax fee drag, seller performance surcharges, and exact break-even / target listing prices via binary search.
+Machine-readable **2026 US eBay seller fee tables** (`ebay-us-fees-2026.json`) and a zero-dependency JavaScript reference implementation (`calculator.js`) for calculating **per-item** tiered & flat-bracket Final Value Fees (FVF), buyer sales-tax fee drag, seller performance surcharges, and exact cliff-aware break-even / target listing prices via binary search.
 
 > **Want to run calculations visually in your browser (desktop or mobile, no login)?**  
 > Use the full interactive calculator with 4-deal comparison, CSV export, and Store break-even advisor at **[feeprofitcalculator.com](https://feeprofitcalculator.com/)**.
@@ -13,14 +13,17 @@ Machine-readable **2026 US eBay seller fee tables** (`ebay-us-fees-2026.json`) a
 
 ## Why This Reference Exists
 
-Naive seller calculators use `minPrice = (cost + fixed + profit) / (1 - 0.136)`, which routinely underprices real US eBay orders by **$1–$4+** because:
+Naive seller calculators use `minPrice = (cost + fixed + profit) / (1 - 0.136)`, which routinely underprices real US eBay orders by **$1–$4+** (and miscalculates multi-quantity orders by hundreds of dollars) because:
 
-1. **Sales Tax & Shipping Fee Base**: eBay US computes Final Value Fees on `itemPrice * qty + buyerShipping + salesTax`. On a **$100** item with **$12** buyer shipping and **7%** tax (**$7.84**), the 13.6% FVF applies to **$119.84** ($16.30) plus **$0.40** fixed = **$16.70** (~16.7% of item price).
-2. **Piecewise Category Thresholds & Cliffs**:
-   - Standard categories: **13.6%** up to $7,500 (**12.7%** up to $2,500 with Basic+ Store), then **2.35%** above.
-   - Authenticated Athletic Shoes (`$150+` cliff): drops to **8.0% flat** (**7.0%** with Basic+ Store) and **$0.00** fixed fee — meaning a **$149** sale can net ~$8.66+ *less* than holding firm at **$150**.
-   - Watches: three-tier schedule (**15%** up to $1,000, **6.5%** $1k–$7.5k, **3%** above $7,500).
-   - Guitars & Basses (**6.7%**), Computers & Tablets (**7.35%** with Basic+ Store), Trading Cards & Coins (**13.25% / 12.35%**), Books & Media (**15.3%**), Handbags (**15% / 9%**), Jewelry (**15% / 9%**), Bullion (**13.6% / 7%**).
+1. **Sales Tax, Shipping & Per-Item Thresholds**: eBay US computes Final Value Fees on `Total Amount of Sale = itemPrice * qty + buyerShipping + salesTax`, evaluating all category dollar thresholds **per item** (`perItemBase = feeBase / qty`) while charging the `$0.30 / $0.40` fixed fee **once per order**.
+2. **Marginal Tiers vs. Whole-Item Bracket Cliffs**:
+   - **Standard categories (marginal per item)**: **13.6%** up to $7,500 (**12.7%** up to $2,500 with Basic+ Store), then **2.35%** on the portion above.
+   - **Athletic Shoes / Sneakers (`$150+` total sale per pair)**: checks `perItemBase >= 150` (item + buyer shipping + sales tax) and drops to **8.0% flat** (**7.0%** with Basic+ Store) with **$0.00** fixed fee — pairs under $150 total revert to standard rates + fixed fee.
+   - **Women's Bags & Handbags (whole-item flat switch per item)**: **15%** if `<= $2,000`, **9%** flat if `> $2,000` (Basic+ Store: **13% / 7%**).
+   - **Bullion (per item)**: No Store **whole-item flat** **13.6%** if `<= $7,500`, **7%** flat if `> $7,500`; Basic+ Store **3-tier marginal** **7.5%** up to $1,500, **5%** $1.5k–$10k, **4.5%** over $10k.
+   - **Jewelry (marginal per item)**: **15%** up to $5,000 / **9%** above (Basic+ Store: **13% / 7%**).
+   - **Watches (3-tier marginal per item)**: No Store **15%** up to $1k / **6.5%** $1k–$7.5k / **3%** over $7.5k; Basic+ Store **12.5%** up to $1k / **4%** $1k–$5k / **3%** over $5k.
+   - **Guitars & Basses** (**6.7%**), **Computers & Tablets** (**7.35%** Basic+ Store), **Trading Cards & Coins** (**13.25% / 12.35%**), **Books & Media** (**15.3%**).
 3. **Modifier Scope & Non-Stacking Penalties**:
    - **Top Rated Plus (-10%)** discounts the FVF percentage only—never fixed fees, Promoted Listings ad fees, or the 1.65% international fee.
    - **Below Standard (+6% / +7% after 4 consecutive months)** and **Very High INAD (+5% / +6%)** surcharges do not stack on the same transaction.
@@ -48,17 +51,21 @@ console.log({
   netProfit: order.netProfit.toFixed(2)    // "46.30"
 });
 
-// 2. Reverse-solve minimum listing price to clear exactly $25 net profit
+// 2. Multi-quantity order (2 x $5,000 Standard No Store -> $7,500 threshold applies per item)
+const multi = computeOrder(5000, { qty: 2, category: "standard", store: "none", taxRate: 0 });
+console.log("Multi-qty fees:", multi.totalFees.toFixed(2)); // "1360.40"
+
+// 3. Reverse-solve minimum listing price to clear exactly $25 net profit
 const minListPrice = solveUnitPrice(
   { buyerShip: 12, cogs: 38, sellerShip: 11, category: "standard", store: "none", taxRate: 7 },
   (r) => r.netProfit - 25
 );
-console.log("Minimum listing price:", minListPrice); // 75.04
+console.log("Minimum listing price:", minListPrice); // 75.08
 ```
 
 ---
 
-## Official Primary Sources (Verified December 7, 2026)
+## Official Primary Sources (Verified December 9, 2026)
 
 - [eBay US Standard Selling Fees (`id=4822`)](https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822)
 - [eBay US Store Selling Fees (`id=4809`)](https://www.ebay.com/help/selling/fees-credits-invoices/store-selling-fees?id=4809)

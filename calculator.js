@@ -1,7 +1,9 @@
 /**
- * 2026 US eBay Tiered Fee & Reverse-Pricing Solver (MIT)
+ * 2026 US eBay Per-Item Tiered/Flat Fee & Reverse-Pricing Solver (MIT)
  * Live interactive tool: https://feeprofitcalculator.com/
  */
+
+const EPS = 1e-9;
 
 export const PENALTIES = {
   none: 0,
@@ -13,64 +15,72 @@ export const PENALTIES = {
 
 export const CATEGORIES = {
   standard: {
-    none: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }],
-    basic: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }],
-    premium: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }]
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }] }
   },
   cards_coins: {
-    none: [{ upTo: 7500, rate: 0.1325 }, { upTo: Infinity, rate: 0.0235 }],
-    basic: [{ upTo: 2500, rate: 0.1235 }, { upTo: Infinity, rate: 0.0235 }],
-    premium: [{ upTo: 2500, rate: 0.1235 }, { upTo: Infinity, rate: 0.0235 }]
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.1325 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.1235 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.1235 }, { upTo: Infinity, rate: 0.0235 }] }
   },
   sneakers: {
     sneakerRule: true,
-    none: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }],
-    basic: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }],
-    premium: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }]
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.127 }, { upTo: Infinity, rate: 0.0235 }] }
   },
   books_media: {
-    none: [{ upTo: 7500, rate: 0.153 }, { upTo: Infinity, rate: 0.0235 }],
-    basic: [{ upTo: 2500, rate: 0.153 }, { upTo: Infinity, rate: 0.0235 }],
-    premium: [{ upTo: 2500, rate: 0.153 }, { upTo: Infinity, rate: 0.0235 }]
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.153 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.153 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.153 }, { upTo: Infinity, rate: 0.0235 }] }
   },
   handbags: {
-    none: [{ upTo: 2000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }],
-    basic: [{ upTo: 2000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }],
-    premium: [{ upTo: 2000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }]
+    none: { mode: "flat", tiers: [{ upTo: 2000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }] },
+    basic: { mode: "flat", tiers: [{ upTo: 2000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] },
+    premium: { mode: "flat", tiers: [{ upTo: 2000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] }
   },
   jewelry: {
-    none: [{ upTo: 5000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }],
-    basic: [{ upTo: 5000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }],
-    premium: [{ upTo: 5000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }]
+    none: { mode: "tiered", tiers: [{ upTo: 5000, rate: 0.15 }, { upTo: Infinity, rate: 0.09 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 5000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 5000, rate: 0.13 }, { upTo: Infinity, rate: 0.07 }] }
   },
   watches: {
-    none: [{ upTo: 1000, rate: 0.15 }, { upTo: 7500, rate: 0.065 }, { upTo: Infinity, rate: 0.03 }],
-    basic: [{ upTo: 1000, rate: 0.15 }, { upTo: 7500, rate: 0.065 }, { upTo: Infinity, rate: 0.03 }],
-    premium: [{ upTo: 1000, rate: 0.15 }, { upTo: 7500, rate: 0.065 }, { upTo: Infinity, rate: 0.03 }]
+    none: { mode: "tiered", tiers: [{ upTo: 1000, rate: 0.15 }, { upTo: 7500, rate: 0.065 }, { upTo: Infinity, rate: 0.03 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 1000, rate: 0.125 }, { upTo: 5000, rate: 0.04 }, { upTo: Infinity, rate: 0.03 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 1000, rate: 0.125 }, { upTo: 5000, rate: 0.04 }, { upTo: Infinity, rate: 0.03 }] }
   },
   guitars: {
-    none: [{ upTo: 7500, rate: 0.067 }, { upTo: Infinity, rate: 0.0235 }],
-    basic: [{ upTo: 2500, rate: 0.067 }, { upTo: Infinity, rate: 0.0235 }],
-    premium: [{ upTo: 2500, rate: 0.067 }, { upTo: Infinity, rate: 0.0235 }]
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.067 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.067 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.067 }, { upTo: Infinity, rate: 0.0235 }] }
   },
   computers: {
-    none: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }],
-    basic: [{ upTo: 2500, rate: 0.0735 }, { upTo: Infinity, rate: 0.0235 }],
-    premium: [{ upTo: 2500, rate: 0.0735 }, { upTo: Infinity, rate: 0.0235 }]
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.0735 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.0735 }, { upTo: Infinity, rate: 0.0235 }] }
   },
   bullion: {
-    none: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.07 }],
-    basic: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.07 }],
-    premium: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.07 }]
+    none: { mode: "flat", tiers: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.07 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 1500, rate: 0.075 }, { upTo: 10000, rate: 0.05 }, { upTo: Infinity, rate: 0.045 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 1500, rate: 0.075 }, { upTo: 10000, rate: 0.05 }, { upTo: Infinity, rate: 0.045 }] }
   }
 };
 
-export function calcTieredFvf(amount, tiers) {
+export function calcScheduleFvf(perItemAmount, schedule) {
+  if (perItemAmount <= 0) return 0;
+  const tiers = schedule.tiers;
+  if (schedule.mode === "flat") {
+    for (const tier of tiers) {
+      if (perItemAmount <= tier.upTo + EPS) return perItemAmount * tier.rate;
+    }
+    return perItemAmount * tiers[tiers.length - 1].rate;
+  }
   let prev = 0;
   let total = 0;
   for (const tier of tiers) {
-    if (amount <= prev) break;
-    const slice = Math.min(amount, tier.upTo) - prev;
+    if (perItemAmount <= prev + EPS) break;
+    const slice = Math.min(perItemAmount, tier.upTo) - prev;
     total += slice * tier.rate;
     prev = tier.upTo;
   }
@@ -84,17 +94,18 @@ export function computeOrder(unitPrice, opts = {}) {
   const revenue = itemSubtotal + buyerShip;
   const tax = revenue * (Math.max(0, opts.taxRate || 0) / 100);
   const feeBase = revenue + tax;
+  const perItemBase = feeBase / qty;
 
   const cat = CATEGORIES[opts.category] || CATEGORIES.standard;
   const store = opts.store || "none";
   let fvfRaw = 0;
-  let fixedFee = feeBase <= 0 ? 0 : (feeBase <= 10 ? 0.30 : 0.40);
+  let fixedFee = feeBase <= EPS ? 0 : (feeBase <= 10 + EPS ? 0.30 : 0.40);
 
-  if (cat.sneakerRule && unitPrice >= 150) {
-    fvfRaw = feeBase * (store === "basic" || store === "premium" ? 0.07 : 0.08);
+  if (cat.sneakerRule && perItemBase + EPS >= 150) {
+    fvfRaw = (perItemBase * (store === "basic" || store === "premium" ? 0.07 : 0.08)) * qty;
     fixedFee = 0;
   } else {
-    fvfRaw = calcTieredFvf(feeBase, cat[store] || cat.none);
+    fvfRaw = calcScheduleFvf(perItemBase, cat[store] || cat.none) * qty;
   }
 
   const trpDiscount = opts.trp ? fvfRaw * 0.10 : 0;
@@ -110,7 +121,7 @@ export function computeOrder(unitPrice, opts = {}) {
   const netProfit = payout - sellerCosts;
 
   return {
-    unitPrice, qty, revenue, tax, feeBase, fvfRaw, trpDiscount, fixedFee,
+    unitPrice, qty, revenue, tax, feeBase, perItemBase, fvfRaw, trpDiscount, fixedFee,
     adFee, intlFee, penaltyFee, insertionFee, otherFee, totalFees, payout, sellerCosts, netProfit,
     margin: revenue > 0 ? (netProfit / revenue) * 100 : 0,
     roi: sellerCosts > 0 ? (netProfit / sellerCosts) * 100 : 0
@@ -118,17 +129,31 @@ export function computeOrder(unitPrice, opts = {}) {
 }
 
 export function solveUnitPrice(opts, targetFn) {
+  if (targetFn(computeOrder(0, opts)) >= -EPS) return 0;
+  const qty = Math.max(1, Math.round(opts.qty || 1));
+  const estCost = (Math.max(0, opts.cogs || 0) + Math.max(0, opts.sellerShip || 0) / qty) * 1.45;
   let lo = 0;
-  let hi = 25;
+  let hi = Math.max(25, Math.min(500000, estCost + 10));
   for (let i = 0; i < 20; i++) {
     if (targetFn(computeOrder(hi, opts)) >= 0) break;
+    lo = hi;
     hi *= 2;
     if (hi > 500000) return NaN;
   }
-  for (let j = 0; j < 44; j++) {
-    const mid = (lo + hi) / 2;
+  if (targetFn(computeOrder(hi, opts)) < 0) return NaN;
+  for (let j = 0; j < 44 && (hi - lo) > 1e-6; j++) {
+    const mid = (lo + hi) * 0.5;
     if (targetFn(computeOrder(mid, opts)) >= 0) hi = mid;
     else lo = mid;
   }
-  return Math.ceil(hi * 100) / 100;
+  let cand = Math.round(hi * 100) / 100;
+  for (let s = 0; s < 3 && targetFn(computeOrder(cand, opts)) < -EPS; s++) {
+    cand = Math.round((cand + 0.01) * 100) / 100;
+  }
+  for (let s = 0; s < 3 && cand >= 0.01; s++) {
+    const prev = Math.round((cand - 0.01) * 100) / 100;
+    if (targetFn(computeOrder(prev, opts)) >= -EPS) cand = prev;
+    else break;
+  }
+  return cand;
 }

@@ -1,11 +1,13 @@
 {
-  "lastVerified": "2026-12-07",
+  "lastVerified": "2026-12-09",
   "marketplace": "eBay US",
   "currency": "USD",
+  "thresholdScope": "perItem",
   "perOrderFixedFee": {
+    "scope": "perOrder",
     "upTo10": 0.30,
     "over10": 0.40,
-    "sneakers150PlusWaived": true
+    "sneakers150PlusTotalSaleWaived": true
   },
   "modifiers": {
     "topRatedPlusFvfDiscount": 0.10,
@@ -28,54 +30,109 @@
   "categories": {
     "standard": {
       "label": "Most Categories",
-      "noStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.0235 }],
-      "basicStore": [{ "upTo": 2500, "rate": 0.127 }, { "upTo": null, "rate": 0.0235 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.0235 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 2500, "rate": 0.127 }, { "upTo": null, "rate": 0.0235 }]
+      }
     },
     "cards_coins": {
       "label": "Trading Cards, Comics & Coins (excl. Bullion)",
-      "noStore": [{ "upTo": 7500, "rate": 0.1325 }, { "upTo": null, "rate": 0.0235 }],
-      "basicStore": [{ "upTo": 2500, "rate": 0.1235 }, { "upTo": null, "rate": 0.0235 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 7500, "rate": 0.1325 }, { "upTo": null, "rate": 0.0235 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 2500, "rate": 0.1235 }, { "upTo": null, "rate": 0.0235 }]
+      }
     },
     "sneakers": {
       "label": "Athletic Shoes / Sneakers",
       "thresholdUsd": 150,
+      "thresholdBasis": "perItemTotalAmountOfSale",
       "atOrAbove150": { "noStoreRate": 0.08, "basicPlusStoreRate": 0.07, "fixedFee": 0 },
       "below150": "standard"
     },
     "books_media": {
       "label": "Books, Movies & Music (excl. Vinyl)",
-      "noStore": [{ "upTo": 7500, "rate": 0.153 }, { "upTo": null, "rate": 0.0235 }],
-      "basicStore": [{ "upTo": 2500, "rate": 0.153 }, { "upTo": null, "rate": 0.0235 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 7500, "rate": 0.153 }, { "upTo": null, "rate": 0.0235 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 2500, "rate": 0.153 }, { "upTo": null, "rate": 0.0235 }]
+      }
     },
     "handbags": {
       "label": "Women's Bags & Handbags",
-      "noStore": [{ "upTo": 2000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }],
-      "basicStore": [{ "upTo": 2000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
+      "noStore": {
+        "mode": "flat",
+        "tiers": [{ "upTo": 2000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
+      },
+      "basicStore": {
+        "mode": "flat",
+        "tiers": [{ "upTo": 2000, "rate": 0.13 }, { "upTo": null, "rate": 0.07 }]
+      }
     },
     "jewelry": {
       "label": "Jewelry (excl. Watches)",
-      "noStore": [{ "upTo": 5000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }],
-      "basicStore": [{ "upTo": 5000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 5000, "rate": 0.15 }, { "upTo": null, "rate": 0.09 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 5000, "rate": 0.13 }, { "upTo": null, "rate": 0.07 }]
+      }
     },
     "watches": {
       "label": "Watches",
-      "noStore": [{ "upTo": 1000, "rate": 0.15 }, { "upTo": 7500, "rate": 0.065 }, { "upTo": null, "rate": 0.03 }],
-      "basicStore": [{ "upTo": 1000, "rate": 0.15 }, { "upTo": 7500, "rate": 0.065 }, { "upTo": null, "rate": 0.03 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 1000, "rate": 0.15 }, { "upTo": 7500, "rate": 0.065 }, { "upTo": null, "rate": 0.03 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 1000, "rate": 0.125 }, { "upTo": 5000, "rate": 0.04 }, { "upTo": null, "rate": 0.03 }]
+      }
     },
     "guitars": {
       "label": "Guitars & Basses",
-      "noStore": [{ "upTo": 7500, "rate": 0.067 }, { "upTo": null, "rate": 0.0235 }],
-      "basicStore": [{ "upTo": 2500, "rate": 0.067 }, { "upTo": null, "rate": 0.0235 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 7500, "rate": 0.067 }, { "upTo": null, "rate": 0.0235 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 2500, "rate": 0.067 }, { "upTo": null, "rate": 0.0235 }]
+      }
     },
     "computers": {
       "label": "Computers, Tablets & Networking",
-      "noStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.0235 }],
-      "basicStore": [{ "upTo": 2500, "rate": 0.0735 }, { "upTo": null, "rate": 0.0235 }]
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.0235 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 2500, "rate": 0.0735 }, { "upTo": null, "rate": 0.0235 }]
+      }
     },
     "bullion": {
       "label": "Bullion",
-      "noStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.07 }],
-      "basicStore": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.07 }]
+      "noStore": {
+        "mode": "flat",
+        "tiers": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.07 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 1500, "rate": 0.075 }, { "upTo": 10000, "rate": 0.05 }, { "upTo": null, "rate": 0.045 }]
+      }
     }
   },
   "referenceUrl": "https://feeprofitcalculator.com/"
