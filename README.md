@@ -21,9 +21,9 @@ Naive seller calculators use `minPrice = (cost + fixed + profit) / (1 - 0.136)`,
    - **Athletic Shoes / Sneakers (`$150+` total sale per pair)**: checks `perItemBase >= 150` (item + buyer shipping + sales tax) and drops to **8.0% flat** (**7.0%** with Basic+ Store) with **$0.00** fixed fee — pairs under $150 total revert to standard rates + fixed fee.
    - **Women's Bags & Handbags (whole-item flat switch per item)**: **15%** if `<= $2,000`, **9%** flat if `> $2,000` (Basic+ Store: **13% / 7%**).
    - **Jewelry excl. Watches (whole-item flat switch per item)**: **15%** if `<= $5,000`, **9%** flat if `> $5,000` (Basic+ Store: **13% / 7%**).
-   - **Bullion (per item)**: No Store **whole-item flat** **13.6%** if `<= $7,500`, **7%** flat if `> $7,500`; Basic+ Store **3-tier marginal** **7.5%** up to $1,500, **5%** $1.5k–$10k, **4.5%** over $10k.
+   - **Bullion (per item)**: No Store **whole-item flat** **13.6%** if `<= $7,500`, **7%** flat if `> $7,500`; Basic+ Store **whole-item flat** **7.5%** if `<= $1,500`, **5%** if `<= $10,000`, **4.5%** if `> $10,000` (a $3,000 bar pays 5% = $150 + $0.40).
    - **Watches (3-tier marginal per item)**: No Store **15%** up to $1k / **6.5%** $1k–$7.5k / **3%** over $7.5k; Basic+ Store **12.5%** up to $1k / **4%** $1k–$5k / **3%** over $5k.
-   - **Guitars & Basses** (**6.7%**), **Computers & Tablets** (**7.35%** Basic+ Store), **Trading Cards & Coins** (**13.25% / 12.35%**), **Books & Media** (**15.3%**).
+   - **Guitars & Basses** (**6.7%**), **Computers & Tablets** (**7.35%** Basic+ Store), **Trading Cards & Comics** (**13.25% / 12.35%**), **Coins & Paper Money excl. Bullion** (**13.25%** up to $7,500 / **9%** up to $4,000 Basic+ Store), **Books & Media** (**15.3%**).
 3. **Modifier Scope & Non-Stacking Penalties**:
    - **Top Rated Plus (-10%)** discounts the FVF percentage only—never fixed fees, Promoted Listings ad fees, or the 1.65% international fee.
    - **Below Standard (+6% / +7% after 4 consecutive months)** and **Very High INAD (+5% / +6%)** surcharges do not stack on the same transaction.

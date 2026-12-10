@@ -24,6 +24,11 @@ export const CATEGORIES = {
     basic: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.1235 }, { upTo: Infinity, rate: 0.0235 }] },
     premium: { mode: "tiered", tiers: [{ upTo: 2500, rate: 0.1235 }, { upTo: Infinity, rate: 0.0235 }] }
   },
+  coins: {
+    none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.1325 }, { upTo: Infinity, rate: 0.0235 }] },
+    basic: { mode: "tiered", tiers: [{ upTo: 4000, rate: 0.09 }, { upTo: Infinity, rate: 0.0235 }] },
+    premium: { mode: "tiered", tiers: [{ upTo: 4000, rate: 0.09 }, { upTo: Infinity, rate: 0.0235 }] }
+  },
   sneakers: {
     sneakerRule: true,
     none: { mode: "tiered", tiers: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.0235 }] },
@@ -62,8 +67,8 @@ export const CATEGORIES = {
   },
   bullion: {
     none: { mode: "flat", tiers: [{ upTo: 7500, rate: 0.136 }, { upTo: Infinity, rate: 0.07 }] },
-    basic: { mode: "tiered", tiers: [{ upTo: 1500, rate: 0.075 }, { upTo: 10000, rate: 0.05 }, { upTo: Infinity, rate: 0.045 }] },
-    premium: { mode: "tiered", tiers: [{ upTo: 1500, rate: 0.075 }, { upTo: 10000, rate: 0.05 }, { upTo: Infinity, rate: 0.045 }] }
+    basic: { mode: "flat", tiers: [{ upTo: 1500, rate: 0.075 }, { upTo: 10000, rate: 0.05 }, { upTo: Infinity, rate: 0.045 }] },
+    premium: { mode: "flat", tiers: [{ upTo: 1500, rate: 0.075 }, { upTo: 10000, rate: 0.05 }, { upTo: Infinity, rate: 0.045 }] }
   }
 };
 
@@ -128,23 +133,14 @@ export function computeOrder(unitPrice, opts = {}) {
   };
 }
 
-export function solveUnitPrice(opts, targetFn) {
-  if (targetFn(computeOrder(0, opts)) >= -EPS) return 0;
-  const qty = Math.max(1, Math.round(opts.qty || 1));
-  const estCost = (Math.max(0, opts.cogs || 0) + Math.max(0, opts.sellerShip || 0) / qty) * 1.45;
-  let lo = 0;
-  let hi = Math.max(25, Math.min(500000, estCost + 10));
-  for (let i = 0; i < 20; i++) {
-    if (targetFn(computeOrder(hi, opts)) >= 0) break;
-    lo = hi;
-    hi *= 2;
-    if (hi > 500000) return NaN;
-  }
-  if (targetFn(computeOrder(hi, opts)) < 0) return NaN;
+function bisectUnitPrice(opts, targetFn, lo, hi) {
   for (let j = 0; j < 44 && (hi - lo) > 1e-6; j++) {
     const mid = (lo + hi) * 0.5;
-    if (targetFn(computeOrder(mid, opts)) >= 0) hi = mid;
-    else lo = mid;
+    if (targetFn(computeOrder(mid, opts)) >= 0) {
+      hi = mid;
+    } else {
+      lo = mid;
+    }
   }
   let cand = Math.round(hi * 100) / 100;
   for (let s = 0; s < 3 && targetFn(computeOrder(cand, opts)) < -EPS; s++) {
@@ -152,8 +148,66 @@ export function solveUnitPrice(opts, targetFn) {
   }
   for (let s = 0; s < 3 && cand >= 0.01; s++) {
     const prev = Math.round((cand - 0.01) * 100) / 100;
-    if (targetFn(computeOrder(prev, opts)) >= -EPS) cand = prev;
-    else break;
+    if (targetFn(computeOrder(prev, opts)) >= -EPS) {
+      cand = prev;
+    } else {
+      break;
+    }
   }
   return cand;
+}
+
+// Fees jump at a few order totals (the $10 per-order fee step, whole-sale
+// flat brackets, the $150 sneaker rule), so profit is only monotonic between
+// those points. Returns the last whole-cent unit price of each segment.
+function feeBreakpointPrices(opts) {
+  const qty = Math.max(1, Math.round(opts.qty || 1));
+  const buyerShip = Math.max(0, opts.buyerShip || 0);
+  const taxMul = 1 + Math.max(0, opts.taxRate || 0) / 100;
+  const cat = CATEGORIES[opts.category] || CATEGORIES.standard;
+  const schedule = cat[opts.store || "none"] || cat.none;
+  const limits = [{ base: 10, strict: false }];
+  if (schedule.mode === "flat") {
+    schedule.tiers.forEach((t) => {
+      if (Number.isFinite(t.upTo)) limits.push({ base: t.upTo * qty, strict: false });
+    });
+  }
+  if (cat.sneakerRule) limits.push({ base: 150 * qty, strict: true });
+  const prices = [];
+  limits.forEach((lim) => {
+    const raw = (lim.base / taxMul - buyerShip) / qty;
+    if (!(raw > 0)) return;
+    let p = Math.floor(raw * 100 + 1e-6) / 100;
+    for (let s = 0; s < 3 && p >= 0; s++) {
+      const fb = computeOrder(p, opts).feeBase;
+      const inside = lim.strict ? fb + EPS < lim.base : fb <= lim.base + EPS;
+      if (inside) break;
+      p = Math.round((p - 0.01) * 100) / 100;
+    }
+    if (p > 0) prices.push(p);
+  });
+  return prices.sort((a, b) => a - b);
+}
+
+export function solveUnitPrice(opts, targetFn) {
+  if (targetFn(computeOrder(0, opts)) >= -EPS) return 0;
+  let lo = 0;
+  const breaks = feeBreakpointPrices(opts);
+  for (let i = 0; i < breaks.length; i++) {
+    if (targetFn(computeOrder(breaks[i], opts)) >= -EPS) {
+      return bisectUnitPrice(opts, targetFn, lo, breaks[i]);
+    }
+    lo = breaks[i];
+  }
+  const qty = Math.max(1, Math.round(opts.qty || 1));
+  const estCost = (Math.max(0, opts.cogs || 0) + Math.max(0, opts.sellerShip || 0) / qty) * 1.45;
+  let hi = Math.max(lo + 25, Math.min(500000, estCost + 10));
+  for (let i = 0; i < 20; i++) {
+    if (targetFn(computeOrder(hi, opts)) >= 0) break;
+    lo = hi;
+    hi *= 2;
+    if (hi > 500000) return NaN;
+  }
+  if (targetFn(computeOrder(hi, opts)) < 0) return NaN;
+  return bisectUnitPrice(opts, targetFn, lo, hi);
 }

@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-09",
+  "lastVerified": "2026-12-10",
   "marketplace": "eBay US",
   "currency": "USD",
   "thresholdScope": "perItem",
@@ -40,7 +40,7 @@
       }
     },
     "cards_coins": {
-      "label": "Trading Cards, Comics & Coins (excl. Bullion)",
+      "label": "Trading Cards & Comics",
       "noStore": {
         "mode": "tiered",
         "tiers": [{ "upTo": 7500, "rate": 0.1325 }, { "upTo": null, "rate": 0.0235 }]
@@ -48,6 +48,17 @@
       "basicStore": {
         "mode": "tiered",
         "tiers": [{ "upTo": 2500, "rate": 0.1235 }, { "upTo": null, "rate": 0.0235 }]
+      }
+    },
+    "coins": {
+      "label": "Coins & Paper Money (excl. Bullion)",
+      "noStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 7500, "rate": 0.1325 }, { "upTo": null, "rate": 0.0235 }]
+      },
+      "basicStore": {
+        "mode": "tiered",
+        "tiers": [{ "upTo": 4000, "rate": 0.09 }, { "upTo": null, "rate": 0.0235 }]
       }
     },
     "sneakers": {
@@ -130,7 +141,7 @@
         "tiers": [{ "upTo": 7500, "rate": 0.136 }, { "upTo": null, "rate": 0.07 }]
       },
       "basicStore": {
-        "mode": "tiered",
+        "mode": "flat",
         "tiers": [{ "upTo": 1500, "rate": 0.075 }, { "upTo": 10000, "rate": 0.05 }, { "upTo": null, "rate": 0.045 }]
       }
     }
