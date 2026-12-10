@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 US eBay Selling Fee Specification &amp; Audit Benchmarks — Open-Source Reference</title>
+  <meta name="description" content="Open-source MIT reference specification and verified category cliff test vectors for US eBay 2026 Final Value Fees, maintained by Fee Profit Calculator.">
+  <link rel="canonical" href="https://liuyan-wjy.github.io/ebay-fee-calculator-2026/">
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --accent: #0f766e; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+    header { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin-bottom: 24px; }
+    h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.25; }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.94rem; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: #f1f5f9; color: var(--ink); border: 1px solid var(--border); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    h2 { margin: 0 0 12px; font-size: 1.28rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 600; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+    ul { padding-left: 20px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 28px; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>2026 US eBay Selling Fee Specification &amp; Open-Source Benchmarks</h1>
+    <p class="sub">Reproducible MIT-licensed calculation specification, per-item threshold math, and category cliff test vectors powering <a href="https://feeprofitcalculator.com/">Fee Profit Calculator</a>. Runs 100% client-side with zero sign-up, zero payments, and verifiable math.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://feeprofitcalculator.com/">Launch Live 2026 eBay Fee Calculator &rarr;</a>
+      <a class="btn btn-ghost" href="https://feeprofitcalculator.com/vinted-vs-poshmark">Vinted vs Poshmark Fee Guide</a>
+      <a class="btn btn-ghost" href="https://feeprofitcalculator.com/about">Methodology &amp; Official Citations</a>
+      <a class="btn btn-ghost" href="https://github.com/liuyan-wjy/ebay-fee-calculator-2026">MIT Source on GitHub</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Why Standard Single-Rate Calculators Misprice High-Ticket Flips</h2>
+    <p>On eBay US, Final Value Fees (FVF) are calculated against the <strong>Total Amount of Sale</strong> (item price + buyer-paid shipping + handling + applicable sales tax), while percentage tier caps apply <strong>per item</strong> and the fixed fee ($0.30 for orders &le; $10.00; $0.40 for orders &gt; $10.00) applies <strong>per order</strong>. Several specialty categories also use non-marginal <em>flat-cliff</em> rules where crossing a dollar threshold changes the percentage applied to the entire item price.</p>
+    <p>This specification documents those exact boundary conditions so developers, resellers, and accounting workflows can audit fee calculations independently before listing. For step-by-step seller workflows and multi-platform break-even tables, visit our <a href="https://feeprofitcalculator.com/blog">US Seller Fee &amp; Profit Guides</a>.</p>
+  </section>
+
+  <section>
+    <h2>Audited 2026 US eBay Boundary Test Vectors</h2>
+    <p>Every release of <a href="https://feeprofitcalculator.com/">feeprofitcalculator.com</a> is regression-tested against these verified no-store US seller cases (tax &amp; shipping set to $0.00):</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th>Rule Tested</th>
+          <th>Expected Total eBay Fee</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2 &times; $5,000 standard items (single order)</td>
+          <td>$7,500 cap evaluated <em>per item</em> (both items under $7,500 at 13.6%); single $0.40 order fee</td>
+          <td><code>$1,360.40</code></td>
+        </tr>
+        <tr>
+          <td>1 &times; $5,001 Fine Jewelry (non-watch)</td>
+          <td>Flat 9% rate applied to entire $5,001 sale above $5,000 threshold + $0.40 fixed fee</td>
+          <td><code>$450.49</code></td>
+        </tr>
+        <tr>
+          <td>1 &times; $150 Athletic Shoes (Sneakers)</td>
+          <td>$150+ sneaker tier at 8% FVF with $0.00 per-order fee</td>
+          <td><code>$12.00</code></td>
+        </tr>
+        <tr>
+          <td>1 &times; $2,000 Bullion (Coins &amp; Paper Money)</td>
+          <td>7.5% up to $7,500 per-item threshold (no store) + $0.40 fixed fee</td>
+          <td><code>$150.40</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Cross-Platform Reseller Comparison &amp; Architecture Notes</h2>
+    <ul>
+      <li><strong>Browser-local math &amp; reverse target-price solver</strong>: Computes exact listing prices needed to clear a target net profit after eBay fees, Promoted Listings ad rates, Top Rated Plus 10% FVF discounts, and estimated buyer sales tax. Try the live tool at <a href="https://feeprofitcalculator.com/">feeprofitcalculator.com</a>.</li>
+      <li><strong>Clothing &amp; fashion marketplace comparison</strong>: Compare Vinted's 0% seller commission model against Poshmark's 20% fee ($2.95 under $15) in our dedicated <a href="https://feeprofitcalculator.com/vinted-vs-poshmark">Vinted vs Poshmark 2026 seller fee breakdown</a>.</li>
+      <li><strong>Transparent governance</strong>: Full quarterly verification logs, official eBay Help source links, and contact information (<code>contact@feeprofitcalculator.com</code>) are published on <a href="https://feeprofitcalculator.com/about">feeprofitcalculator.com/about</a>.</li>
+    </ul>
+  </section>
+
+  <footer>
+    MIT License &middot; Maintained by <a href="https://feeprofitcalculator.com/">Fee Profit Calculator</a> &middot; <a href="https://github.com/liuyan-wjy/ebay-fee-calculator-2026">GitHub Repository</a>
+  </footer>
+</main>
+</body>
+</html>
