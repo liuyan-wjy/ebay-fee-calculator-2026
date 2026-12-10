@@ -27,6 +27,7 @@
     ul { padding-left: 20px; }
     footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 28px; }
     footer a { color: var(--accent); }
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
   </style>
 </head>
 <body>
@@ -50,8 +51,8 @@
 
   <section>
     <h2>Audited 2026 US eBay Boundary Test Vectors</h2>
-    <p>Every release of <a href="https://feeprofitcalculator.com/">feeprofitcalculator.com</a> is regression-tested against these verified no-store US seller cases (tax &amp; shipping set to $0.00):</p>
-    <table>
+    <p>Boundary cases you can reproduce with <code>computeOrder()</code> in <code>calculator.js</code>, the same fee schedule used by <a href="https://feeprofitcalculator.com/">feeprofitcalculator.com</a> (no store; tax &amp; shipping set to $0.00):</p>
+    <div class="table-wrap"><table>
       <thead>
         <tr>
           <th>Scenario</th>
@@ -77,11 +78,11 @@
         </tr>
         <tr>
           <td>1 &times; $2,000 Bullion (Coins &amp; Paper Money)</td>
-          <td>7.5% up to $7,500 per-item threshold (no store) + $0.40 fixed fee</td>
-          <td><code>$150.40</code></td>
+          <td>Whole-item flat 13.6% while the item is &le; $7,500 (no store; Basic+ Store would pay 5% = $100.40) + $0.40 fixed fee</td>
+          <td><code>$272.40</code></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section>
@@ -89,7 +90,7 @@
     <ul>
       <li><strong>Browser-local math &amp; reverse target-price solver</strong>: Computes exact listing prices needed to clear a target net profit after eBay fees, Promoted Listings ad rates, Top Rated Plus 10% FVF discounts, and estimated buyer sales tax. Try the live tool at <a href="https://feeprofitcalculator.com/">feeprofitcalculator.com</a>.</li>
       <li><strong>Clothing &amp; fashion marketplace comparison</strong>: Compare Vinted's 0% seller commission model against Poshmark's 20% fee ($2.95 under $15) in our dedicated <a href="https://feeprofitcalculator.com/vinted-vs-poshmark">Vinted vs Poshmark 2026 seller fee breakdown</a>.</li>
-      <li><strong>Transparent governance</strong>: Full quarterly verification logs, official eBay Help source links, and contact information (<code>contact@feeprofitcalculator.com</code>) are published on <a href="https://feeprofitcalculator.com/about">feeprofitcalculator.com/about</a>.</li>
+      <li><strong>Transparent governance</strong>: Official eBay Help source links, and contact information (<code>contact@feeprofitcalculator.com</code>) are published on <a href="https://feeprofitcalculator.com/about">feeprofitcalculator.com/about</a>.</li>
     </ul>
   </section>
 
