@@ -27,7 +27,7 @@ Naive seller calculators use `minPrice = (cost + fixed + profit) / (1 - 0.136)`,
 3. **Modifier Scope & Non-Stacking Penalties**:
    - **Top Rated Plus (-10%)** discounts the FVF percentage only—never fixed fees, Promoted Listings ad fees, or the 1.65% international fee.
    - **Below Standard (+6% / +7% after 4 consecutive months)** and **Very High INAD (+5% / +6%)** surcharges do not stack on the same transaction.
-   - **Insertion Fee**: $0.35 per listing beyond free monthly allotments (250 No Store / 1,000 Basic Store).
+   - **Insertion Fee**: per fixed-price listing beyond free monthly allotments — $0.35 No Store (250 free), $0.25 Basic Store (1,000 free), $0.10 Premium Store.
 
 ---
 

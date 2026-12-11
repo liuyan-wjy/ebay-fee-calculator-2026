@@ -92,6 +92,8 @@ export function calcScheduleFvf(perItemAmount, schedule) {
   return total;
 }
 
+const INSERTION_FEE = { none: 0.35, basic: 0.25, premium: 0.10 };
+
 export function computeOrder(unitPrice, opts = {}) {
   const qty = Math.max(1, Math.round(opts.qty || 1));
   const itemSubtotal = Math.max(0, unitPrice) * qty;
@@ -117,7 +119,8 @@ export function computeOrder(unitPrice, opts = {}) {
   const adFee = feeBase * (Math.max(0, opts.adRate || 0) / 100);
   const intlFee = opts.intl ? feeBase * 0.0165 : 0;
   const penaltyFee = feeBase * (PENALTIES[opts.penalty] || 0);
-  const insertionFee = opts.insertion ? 0.35 : 0;
+  // Fixed-price insertion fee after the monthly zero-insertion allowance (eBay US store fees page).
+  const insertionFee = opts.insertion ? (INSERTION_FEE[store] ?? INSERTION_FEE.none) : 0;
   const otherFee = Math.max(0, opts.otherFee || 0);
 
   const totalFees = (fvfRaw - trpDiscount) + fixedFee + adFee + intlFee + penaltyFee + insertionFee + otherFee;

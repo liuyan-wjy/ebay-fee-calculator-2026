@@ -12,7 +12,7 @@
   "modifiers": {
     "topRatedPlusFvfDiscount": 0.10,
     "internationalFee": 0.0165,
-    "insertionFeeAfterQuota": 0.35,
+    "insertionFeeAfterQuota": { "noStore": 0.35, "basicStore": 0.25, "premiumStore": 0.10 },
     "paymentDisputeFee": 20.00,
     "penaltiesNonStacking": {
       "belowStandard": 0.06,
