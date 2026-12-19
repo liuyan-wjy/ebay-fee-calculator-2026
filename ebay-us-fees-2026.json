@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-10",
+  "lastVerified": "2026-12-19",
   "marketplace": "eBay US",
   "currency": "USD",
   "thresholdScope": "perItem",
@@ -64,7 +64,9 @@
     "sneakers": {
       "label": "Athletic Shoes / Sneakers",
       "thresholdUsd": 150,
-      "thresholdBasis": "perItemTotalAmountOfSale",
+      "thresholdBasis": "perItemEffectiveTotalAmountOfSale",
+      "categoryRuleIndependentOfAG": true,
+      "authenticityGuaranteeFreeLabelExcludesBuyerShippingUsd": 14.95,
       "atOrAbove150": { "noStoreRate": 0.08, "basicPlusStoreRate": 0.07, "fixedFee": 0 },
       "below150": "standard"
     },
