@@ -17,10 +17,10 @@ Machine-readable **2026 US eBay seller fee tables** (`ebay-us-fees-2026.json`) a
 
 Naive seller calculators use `minPrice = (cost + fixed + profit) / (1 - 0.136)`, which routinely underprices real US eBay orders by **$1–$4+** (and miscalculates multi-quantity orders by hundreds of dollars) because:
 
-1. **Sales Tax, Shipping & Per-Item Thresholds**: eBay US computes Final Value Fees on `Total Amount of Sale = itemPrice * qty + buyerShipping + salesTax`, evaluating all category dollar thresholds **per item** (`perItemBase = feeBase / qty`) while charging the `$0.30 / $0.40` fixed fee **once per order**. *(Exception: on eligible `$150+` Authenticity Guarantee sneaker orders using eBay's free FedEx authentication label, the buyer's `$14.95` flat shipping and tax on shipping are excluded from FVF and Promoted Listings fees.)*
+1. **Sales Tax, Shipping & Per-Item Thresholds**: eBay US computes Final Value Fees on `Total Amount of Sale = itemPrice * qty + buyerShipping + salesTax` (where `buyerShipping` is shipping paid to the seller), evaluating all category dollar thresholds **per item** (`perItemBase = feeBase / qty`) while charging the `$0.30 / $0.40` fixed fee **once per order**. *(Exception: on eligible Authenticity Guarantee sneaker orders using eBay's free FedEx label, eBay collects the buyer's `$14.95` flat shipping directly and excludes it and any shipping tax from seller revenue, FVF, Promoted Listings ads, and the `$150` threshold check — pass `buyerShip: 0`.)*
 2. **Marginal Tiers vs. Whole-Item Bracket Cliffs**:
    - **Standard categories (marginal per item)**: **13.6%** up to $7,500 (**12.7%** up to $2,500 with Basic+ Store), then **2.35%** on the portion above.
-   - **Athletic Shoes / Sneakers (`$150+` total sale per pair)**: checks `perItemBase >= 150` and drops to **8.0% flat** (**7.0%** with Basic+ Store) with **$0.00** fixed fee — pairs under $150 total revert to standard rates + fixed fee.
+   - **Athletic Shoes / Sneakers (`$150+` effective fee base per pair)**: qualifying US men's & women's Athletic Shoes check `perItemBase >= 150` and drop to **8.0% flat** (**7.0%** with Basic+ Store) with **$0.00** fixed fee (a category rule independent of Authenticity Guarantee) — pairs under $150 revert to standard rates + fixed fee.
    - **Women's Bags & Handbags (whole-item flat switch per item)**: **15%** if `<= $2,000`, **9%** flat if `> $2,000` (Basic+ Store: **13% / 7%**).
    - **Jewelry excl. Watches (whole-item flat switch per item)**: **15%** if `<= $5,000`, **9%** flat if `> $5,000` (Basic+ Store: **13% / 7%**).
    - **Bullion (per item)**: No Store **whole-item flat** **13.6%** if `<= $7,500`, **7%** flat if `> $7,500`; Basic+ Store **whole-item flat** **7.5%** if `<= $1,500`, **5%** if `<= $10,000`, **4.5%** if `> $10,000` (a $3,000 bar pays 5% = $150 + $0.40).
@@ -53,15 +53,30 @@ console.log({
   netProfit: order.netProfit.toFixed(2)    // "46.30"
 });
 
-// 2. Multi-quantity order (2 x $5,000 Standard No Store -> $7,500 threshold applies per item)
+// 2. Authenticity Guarantee Sneakers ($185 Jordan 4, free eBay FedEx label -> buyerShip: 0, sellerShip: 0)
+const agSneakers = computeOrder(185, {
+  buyerShip: 0,
+  cogs: 110,
+  sellerShip: 0,
+  category: "sneakers",
+  store: "none",
+  taxRate: 7
+});
+console.log({
+  feeBase: agSneakers.feeBase.toFixed(2),     // "197.95"
+  totalFees: agSneakers.totalFees.toFixed(2), // "15.84" (8% flat, $0 fixed)
+  netProfit: agSneakers.netProfit.toFixed(2)  // "59.16"
+});
+
+// 3. Multi-quantity order (2 x $5,000 Standard No Store -> $7,500 threshold applies per item)
 const multi = computeOrder(5000, { qty: 2, category: "standard", store: "none", taxRate: 0 });
 console.log("Multi-qty fees:", multi.totalFees.toFixed(2)); // "1360.40"
 
-// 3. Whole-item flat bracket (Jewelry excl. Watches at $5,001 -> 9% flat across full sale)
+// 4. Whole-item flat bracket (Jewelry excl. Watches at $5,001 -> 9% flat across full sale)
 const ring = computeOrder(5001, { category: "jewelry", store: "none", taxRate: 0 });
 console.log("Jewelry $5,001 fees:", ring.totalFees.toFixed(2)); // "450.49"
 
-// 4. Reverse-solve minimum listing price to clear exactly $25 net profit
+// 5. Reverse-solve minimum listing price to clear exactly $25 net profit
 const minListPrice = solveUnitPrice(
   { buyerShip: 12, cogs: 38, sellerShip: 11, category: "standard", store: "none", taxRate: 7 },
   (r) => r.netProfit - 25
@@ -71,7 +86,7 @@ console.log("Minimum listing price:", minListPrice); // 75.08
 
 ---
 
-## Official Primary Sources (Verified December 17, 2026)
+## Official Primary Sources (Verified December 19, 2026)
 
 - [eBay US Standard Selling Fees (`id=4822`)](https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822)
 - [eBay US Store Selling Fees (`id=4809`)](https://www.ebay.com/help/selling/fees-credits-invoices/store-selling-fees?id=4809)
